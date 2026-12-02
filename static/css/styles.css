@@ -1,0 +1,5 @@
+/* Dark mode: make the navbar and page headers black so they stand out
+   from the dark gray page background */
+[data-bs-theme="dark"] .bg-dark {
+    background-color: #000 !important;
+}

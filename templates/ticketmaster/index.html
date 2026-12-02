@@ -1,0 +1,103 @@
+{% extends 'ticketmaster/base.html' %}
+{% block body %}
+
+  <!-- Header / search area -->
+  <div class="container-fluid bg-dark text-white text-center py-5">
+    <h1 class="display-5">Ticketmaster</h1>
+    <h5 class="fw-bold">Quickly find tickets around you</h5>
+
+    <div class="row justify-content-center mt-3">
+      <div class="col-11 col-md-8 col-lg-6">
+
+        <form method="post">
+          {% csrf_token %}
+          <div class="input-group">
+            <input type="text" name="genre" class="form-control" list="genreOptions"
+                   placeholder="Type to search by genre" value="{{ genre }}">
+            <datalist id="genreOptions">
+              <option value="Music"></option>
+              <option value="Sports"></option>
+              <option value="Theater"></option>
+              <option value="Family"></option>
+              <option value="Arts &amp; Theater"></option>
+              <option value="Concerts"></option>
+              <option value="Comedy"></option>
+              <option value="Dance"></option>
+            </datalist>
+            <input type="text" name="city" class="form-control"
+                   placeholder="Enter a city e.g., Hartford" value="{{ city }}">
+            <button type="submit" class="btn btn-primary">SEARCH</button>
+          </div>
+        </form>
+
+        <!-- Only shows when the view sends an error -->
+        {% if error %}
+          <div class="alert alert-danger mt-2 mb-0 py-2">{{ error }}</div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Results area -->
+  <div class="container-fluid">
+    <div class="row justify-content-center my-4">
+      <div class="col-11 col-md-10 col-lg-8">
+               {% if events %}
+          <!-- White box with shadow that holds all the cards -->
+          <div class="bg-body shadow p-3">
+            {% for event in events %}
+              <div class="card mb-3">
+                <div class="row">
+                  <div class="col-sm-4">
+                    <img src="{{ event.image }}" class="img-fluid" alt="{{ event.name }}">
+                  </div>
+                  <div class="col-sm-8">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-7">
+                          <h5 class="card-title">{{ event.name }}</h5>
+                          <p class="mb-1"><i class="bi bi-geo-alt-fill"></i> {{ event.venue }} - {{ event.city }}</p>
+                          <p class="text-muted mb-0">{{ event.address }}<br>{{ event.city }}, {{ event.state }}</p>
+                        </div>
+                        <div class="col-5 text-end">
+                          <p class="text-primary-emphasis fw-bold mb-0">{{ event.date }}</p>
+                          <p class="text-primary-emphasis fw-bold">{{ event.time }}</p>
+                          <a href="{{ event.url }}" target="_blank" class="btn btn-outline-primary">
+                            <i class="bi bi-ticket-perforated"></i> Find tickets
+                          </a>
+                          <!-- Save button: sends this card's info to the save_event view -->
+                          <form action="{% url 'save_event' %}" method="post" class="mt-2">
+                            {% csrf_token %}
+                            <input type="hidden" name="event_id" value="{{ event.id }}">
+                            <input type="hidden" name="name" value="{{ event.name }}">
+                            <input type="hidden" name="image" value="{{ event.image }}">
+                            <input type="hidden" name="date" value="{{ event.date }}">
+                            <input type="hidden" name="time" value="{{ event.time }}">
+                            <input type="hidden" name="venue" value="{{ event.venue }}">
+                            <input type="hidden" name="city" value="{{ event.city }}">
+                            <input type="hidden" name="state" value="{{ event.state }}">
+                            <input type="hidden" name="address" value="{{ event.address }}">
+                            <input type="hidden" name="url" value="{{ event.url }}">
+                            <button type="submit" class="btn btn-success">
+                              <i class="bi bi-bookmark-plus"></i> Save
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+        {% if no_results %}
+          <p>No events found. Try a different genre or city.</p>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+
+{% endblock %}

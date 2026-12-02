@@ -1,0 +1,29 @@
+{% extends 'ticketmaster/base.html' %}
+{% block body %}
+
+  <div class="container-fluid bg-dark text-white text-center py-4">
+    <h1 class="display-6">Edit Note</h1>
+    <p class="mb-0">{{ event.name }} · {{ event.date }}</p>
+  </div>
+
+  <div class="container-fluid">
+    <div class="row justify-content-center my-4">
+      <div class="col-11 col-md-8 col-lg-6">
+        <div class="bg-body shadow p-4">
+          <form method="post">
+            {% csrf_token %}
+            <label class="form-label fw-bold">{{ form.note.label }}</label>
+            {{ form.note }}
+            <div class="mt-3">
+              <button type="submit" class="btn btn-primary">
+                <i class="bi bi-check-lg"></i> Save note
+              </button>
+              <a href="{% url 'saved_events' %}" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+{% endblock %}

@@ -1,0 +1,67 @@
+{% extends 'ticketmaster/base.html' %}
+{% block body %}
+
+  <!-- Page header -->
+  <div class="container-fluid bg-dark text-white text-center py-4">
+    <h1 class="display-6">My Saved Events</h1>
+  </div>
+
+  <!-- Saved events (Read: rows from the SavedEvent table) -->
+  <div class="container-fluid">
+    <div class="row justify-content-center my-4">
+      <div class="col-11 col-md-10 col-lg-8">
+
+        {% if events %}
+          <div class="bg-body shadow p-3">
+            {% for event in events %}
+              <div class="card mb-3">
+                <div class="row">
+                  <div class="col-sm-4">
+                    <img src="{{ event.image }}" class="img-fluid" alt="{{ event.name }}">
+                  </div>
+                  <div class="col-sm-8">
+                    <div class="card-body">
+                      <div class="row">
+                        <div class="col-7">
+                          <h5 class="card-title">{{ event.name }}</h5>
+                          <p class="mb-1"><i class="bi bi-geo-alt-fill"></i> {{ event.venue }} - {{ event.city }}</p>
+                          <p class="text-muted mb-0">{{ event.address }}<br>{{ event.city }}, {{ event.state }}</p>
+                          {% if event.note %}
+                            <p class="mt-2 mb-0"><i class="bi bi-sticky"></i> {{ event.note }}</p>
+                          {% endif %}
+                        </div>
+                        <div class="col-5 text-end">
+                          <p class="text-primary-emphasis fw-bold mb-0">{{ event.date }}</p>
+                          <p class="text-primary-emphasis fw-bold">{{ event.time }}</p>
+                          <a href="{{ event.url }}" target="_blank" class="btn btn-outline-primary">
+                            <i class="bi bi-ticket-perforated"></i> Find tickets
+                          </a>
+                            <a href="{% url 'edit_note' event.id %}" class="btn btn-outline-secondary mt-2">
+                            <i class="bi bi-pencil"></i> Edit note
+                          </a>
+                            <form action="{% url 'delete_event' event.id %}" method="post" class="mt-2"
+                                onsubmit="return confirm('Remove this event from your saved list?');">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-outline-danger">
+                              <i class="bi bi-trash"></i> Remove
+                            </button>
+                          </form>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        {% else %}
+          <div class="bg-body shadow p-4 text-center text-muted">
+            You haven't saved any events yet. <a href="{% url 'index' %}">Search for events</a>
+          </div>
+        {% endif %}
+
+      </div>
+    </div>
+  </div>
+
+{% endblock %}
